@@ -6,7 +6,10 @@ let TimerMixin = require('react-native-timer-mixin');
 let Dropdown = require('react-native-dropdown-android');
 let formatTime = require('./common/format-time');
 let AudioPlayer = require('react-native-audioplayer');
-let PRESSURES_AND_MINUTES = require('./timings');
+let {
+  PRESSURES_AND_MINUTES,
+  RELIEF_ASSEMBLY_OFFSET,
+} = require('./timings');
 
 let {
   AppRegistry,
@@ -56,7 +59,7 @@ let SaveTheShoes = React.createClass({
 
     this.setState({displayTimerScreen: true});
 
-    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - 15;
+    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - RELIEF_ASSEMBLY_OFFSET;
     this.setState({timeRemaining: Moment.duration(timeInMinutes, 'minutes')});
 
     ToastAndroid.show('Pressure of ' + this.state.barPressure + ' bar selected', ToastAndroid.LONG);
