@@ -65,4 +65,9 @@ let PRESSURES_AND_MINUTES = {
   }
 };
 
-module.exports = PRESSURES_AND_MINUTES;
+module.exports = {
+  PRESSURES_AND_MINUTES,
+  RELIEF_ASSEMBLY_OFFSET: 15,
+  RELIEF_IN_OFFSET: 10,
+  DUE_OUT_OFFSET: 0,
+};

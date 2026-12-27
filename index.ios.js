@@ -19,17 +19,18 @@ let Device = require('react-native-device-info');
 let _ = require('lodash');
 
 let formatTime = require('./common/format-time');
-let PRESSURES_AND_MINUTES = require('./timings');
+let {
+  PRESSURES_AND_MINUTES,
+  RELIEF_ASSEMBLY_OFFSET,
+  RELIEF_IN_OFFSET,
+  DUE_OUT_OFFSET,
+} = require('./timings');
 
 // Play even when silenced
 Sound.setCategory('Playback');
 
 
 let PickerItemIOS = PickerIOS.Item;
-
-let RELIEF_ASSEMBLY_OFFSET = 15;
-let RELIEF_IN_OFFSET = 10;
-let DUE_OUT_OFFSET = 0;
 
 let TeamTimer = React.createClass({
   mixins: [TimerMixin],
@@ -60,7 +61,7 @@ let TeamTimer = React.createClass({
       return;
     }
 
-    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - 15;
+    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - RELIEF_ASSEMBLY_OFFSET;
     this.setState({
       timerRunning: !this.state.timerRunning,
       inTime: Moment(),
