@@ -8,8 +8,14 @@ let formatTime = require('./common/format-time');
 let AudioPlayer = require('react-native-audioplayer');
 let {
   PRESSURES_AND_MINUTES,
-  RELIEF_ASSEMBLY_OFFSET,
 } = require('./timings');
+let {
+  createAndroidStartState,
+  getAndroidBackState,
+  getAndroidStopState,
+  getTimerSchedule,
+  isCountdownExpired,
+} = require('./common/timer-logic');
 
 let {
   AppRegistry,
@@ -46,7 +52,7 @@ let SaveTheShoes = React.createClass({
 
   startTimer: function() {
     if (this.state.timerRunning) {
-      this.setState({timerRunning: false});
+      this.setState(getAndroidStopState());
 
       //TODO Need to get an alert dialog working here
 
@@ -55,12 +61,16 @@ let SaveTheShoes = React.createClass({
       return;
     }
 
-    this.setState({timerRunning: !this.state.timerRunning, inTime: Moment()});
-
-    this.setState({displayTimerScreen: true});
-
-    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - RELIEF_ASSEMBLY_OFFSET;
-    this.setState({timeRemaining: Moment.duration(timeInMinutes, 'minutes')});
+    let timerState = createAndroidStartState(
+      Moment(),
+      PRESSURES_AND_MINUTES[this.state.barPressure].minutes
+    );
+    this.setState({
+      timerRunning: timerState.timerRunning,
+      inTime: timerState.inTime,
+      displayTimerScreen: timerState.displayTimerScreen,
+      timeRemaining: Moment.duration(timerState.timeRemainingSeconds, 'seconds')
+    });
 
     ToastAndroid.show('Pressure of ' + this.state.barPressure + ' bar selected', ToastAndroid.LONG);
   },
@@ -70,9 +80,10 @@ let SaveTheShoes = React.createClass({
       return false;
     }
 
-    this.setState({timeRemaining: this.state.timeRemaining.subtract(1, 'second')});
+    let timeRemaining = this.state.timeRemaining.subtract(1, 'second');
+    this.setState({timeRemaining});
 
-    if(this.state.timeRemaining <= 0) {
+    if(isCountdownExpired(timeRemaining.asSeconds())) {
       AudioPlayer.play('alarm');
 
       this.setState({timerRunning: false});
@@ -86,10 +97,10 @@ let SaveTheShoes = React.createClass({
   timesRunning: function(pressure) {
     if(this.state.inTime != null) {
       var inTime = Moment(this.state.inTime);
-      var outTime = Moment(this.state.inTime).add(pressure.minutes, 'minutes');
-
-      var reliefAssemblyTime = Moment(outTime).subtract(15, 'minutes');
-      var reliefInTime = Moment(outTime).subtract(10, 'minutes');
+      let schedule = getTimerSchedule(this.state.inTime.valueOf(), pressure.minutes);
+      var outTime = Moment(schedule.dueOutAt);
+      var reliefAssemblyTime = Moment(schedule.reliefAssemblyAt);
+      var reliefInTime = Moment(schedule.reliefInAt);
     }
 
     return (
@@ -103,8 +114,7 @@ let SaveTheShoes = React.createClass({
   },
 
   backFromTimerScreen: function() {
-    this.setState({displayTimerScreen: false});
-    this.setState({barPressure: 150});
+    this.setState(getAndroidBackState());
   },
 
   modeDisplay: function() {

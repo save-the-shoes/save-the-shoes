@@ -19,4 +19,13 @@ describe('timings', () => {
     assert.equal(timings.RELIEF_IN_OFFSET, 10);
     assert.equal(timings.DUE_OUT_OFFSET, 0);
   });
+
+  it('maps every supported pressure to a positive air-time value', () => {
+    Object.keys(timings.PRESSURES_AND_MINUTES).forEach((pressure) => {
+      let value = timings.PRESSURES_AND_MINUTES[pressure];
+
+      assert.equal(value.bar, Number(pressure));
+      assert(value.minutes > 0);
+    });
+  });
 });
