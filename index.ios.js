@@ -27,6 +27,7 @@ let {
 } = require('./common/timer-logic');
 let {
   PRESSURES_AND_MINUTES,
+  MINIMUM_ENTRY_PRESSURE,
 } = require('./timings');
 
 // Play even when silenced
@@ -121,7 +122,7 @@ let TeamTimer = React.createClass({
 
   getInitialState: function() {
     return {
-      barPressure: '150',
+      barPressure: String(MINIMUM_ENTRY_PRESSURE),
       timerRunning: false,
       inTime: null,
       timeRemaining: Moment.duration(0),
@@ -164,6 +165,12 @@ let TeamTimer = React.createClass({
         <View>
           <Text style={styles.teamName}>Team {this.props.teamNumber}</Text>
           <Text style={styles.header}>Cylinder Pressure</Text>
+          <Text style={{textAlign: 'center'}}>
+            Minimum pressure for normal entry: {MINIMUM_ENTRY_PRESSURE} bar
+          </Text>
+          <Text style={{textAlign: 'center'}}>
+            Times assume 40 L/min; heavy exertion reduces available time.
+          </Text>
           <PickerIOS
             style={styles.pickerIOS}
             selectedValue={this.state.barPressure}
