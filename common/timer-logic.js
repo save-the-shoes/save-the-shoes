@@ -1,6 +1,7 @@
 "use strict";
 
 let {
+  MINIMUM_ENTRY_PRESSURE,
   PRESSURES_AND_MINUTES,
   RELIEF_ASSEMBLY_OFFSET,
   RELIEF_IN_OFFSET,
@@ -70,7 +71,7 @@ function getAndroidStopState() {
 function getAndroidBackState() {
   return {
     displayTimerScreen: false,
-    barPressure: 150,
+    barPressure: MINIMUM_ENTRY_PRESSURE,
   };
 }
 

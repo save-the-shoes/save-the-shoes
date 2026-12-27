@@ -8,6 +8,7 @@ let formatTime = require('./common/format-time');
 let AudioPlayer = require('react-native-audioplayer');
 let {
   PRESSURES_AND_MINUTES,
+  MINIMUM_ENTRY_PRESSURE,
 } = require('./timings');
 let {
   createAndroidStartState,
@@ -32,7 +33,7 @@ let SaveTheShoes = React.createClass({
 
   getInitialState: function() {
     return {
-      barPressure: 150
+      barPressure: MINIMUM_ENTRY_PRESSURE
     };
   },
 
@@ -132,6 +133,12 @@ let SaveTheShoes = React.createClass({
           <Text style={styles.header}>
             Select Cylinder Pressure
           </Text>
+          <Text style={styles.minimumPressure}>
+            Minimum pressure for normal entry: {MINIMUM_ENTRY_PRESSURE} bar
+          </Text>
+          <Text style={styles.minimumPressure}>
+            Times assume 40 L/min; heavy exertion reduces available time.
+          </Text>
           <Dropdown
             style={styles.dropdown}
             values={Object.keys(PRESSURES_AND_MINUTES)} selected={0}
@@ -206,6 +213,11 @@ let styles = StyleSheet.create({
     fontSize: 24,
     textAlign: 'center',
     margin: 10,
+  },
+  minimumPressure: {
+    fontSize: 16,
+    textAlign: 'center',
+    margin: 5,
   },
   dropdown: {
     height: 20,
