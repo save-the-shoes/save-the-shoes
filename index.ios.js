@@ -20,10 +20,13 @@ let _ = require('lodash');
 
 let formatTime = require('./common/format-time');
 let {
+  createIOSStartState,
+  getDueAlarm,
+  getIOSConfirmedStopState,
+  getTimerSchedule,
+} = require('./common/timer-logic');
+let {
   PRESSURES_AND_MINUTES,
-  RELIEF_ASSEMBLY_OFFSET,
-  RELIEF_IN_OFFSET,
-  DUE_OUT_OFFSET,
 } = require('./timings');
 
 // Play even when silenced
@@ -54,24 +57,25 @@ let TeamTimer = React.createClass({
       AlertIOS.alert(
           'Stop the timer?',
           'Are you sure you want to stop the timer?', [
-          {text: 'Yes', onPress: () => this.setState({timerRunning: false, displayTimerScreen: false})},
+          {text: 'Yes', onPress: () => this.setState(getIOSConfirmedStopState())},
           {text: 'No'},
           ]);
 
       return;
     }
 
-    let timeInMinutes = PRESSURES_AND_MINUTES[this.state.barPressure].minutes - RELIEF_ASSEMBLY_OFFSET;
+    let inTime = Moment();
+    let timerState = createIOSStartState(
+      this.state.barPressure,
+      inTime,
+      this.props.teamNumber
+    );
     this.setState({
-      timerRunning: !this.state.timerRunning,
-      inTime: Moment(),
-      displayTimerScreen: true,
-      timeRemaining: Moment.duration(timeInMinutes, 'minutes'),
-      alarmsRemaining: [
-        {alarmSound: `team_${this.props.teamNumber}_relief_assemble.mp3`, offset: RELIEF_ASSEMBLY_OFFSET},
-        {alarmSound: `team_${this.props.teamNumber}_relief_in.mp3`, offset: RELIEF_IN_OFFSET},
-        {alarmSound: 'alarm.mp3', offset: DUE_OUT_OFFSET}
-      ]
+      timerRunning: timerState.timerRunning,
+      inTime: timerState.inTime,
+      displayTimerScreen: timerState.displayTimerScreen,
+      timeRemaining: Moment.duration(timerState.timeRemainingSeconds, 'seconds'),
+      alarmsRemaining: timerState.alarmsRemaining,
     });
   },
 
@@ -87,11 +91,14 @@ let TeamTimer = React.createClass({
     this.setState({timeRemaining: this.state.timeRemaining.subtract(1, 'second')});
 
     if(this.state.inTime != null && this.state.alarmsRemaining.length > 0) {
-      var currentAlarm = this.state.alarmsRemaining[0];
-      var alarmTime = Moment(this.state.inTime).add(this.pressure().pressureData.minutes - currentAlarm.offset, 'minutes');
-      var remainingTime = Moment(alarmTime).diff(Moment(), 'seconds');
+      var currentAlarm = getDueAlarm(
+        this.state.alarmsRemaining,
+        Moment(this.state.inTime).valueOf(),
+        this.pressure().pressureData.minutes,
+        Moment().valueOf()
+      );
 
-      if(remainingTime < 0) {
+      if(currentAlarm != null) {
         this.setState({
           alarmsRemaining: this.state.alarmsRemaining.filter((_, i) => i !== 0)
         })
@@ -125,10 +132,10 @@ let TeamTimer = React.createClass({
   timesRunning: function(pressure) {
     if(this.state.inTime != null){
       var inTime = Moment(this.state.inTime);
-      var outTime = Moment(this.state.inTime).add(pressure.minutes, 'minutes');
-
-      var reliefAssemblyTime = Moment(outTime).subtract(RELIEF_ASSEMBLY_OFFSET, 'minutes');
-      var reliefInTime = Moment(outTime).subtract(RELIEF_IN_OFFSET, 'minutes');
+      let schedule = getTimerSchedule(this.state.inTime.valueOf(), pressure.minutes);
+      var outTime = Moment(schedule.dueOutAt);
+      var reliefAssemblyTime = Moment(schedule.reliefAssemblyAt);
+      var reliefInTime = Moment(schedule.reliefInAt);
 
       var nowTime = Moment();
     }
